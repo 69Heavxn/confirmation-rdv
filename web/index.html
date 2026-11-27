@@ -5,144 +5,182 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#010102">
 <title>Confirmation de RDV</title>
 <meta name="description" content="Favori Salesforce qui rédige le mail de confirmation de RDV, prêt à coller dans Outlook.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060f'/%3E%3Crect x='2.5' y='4' width='11' height='8' rx='1.5' fill='none' stroke='%2398c0ef' stroke-width='1.3'/%3E%3Cpath d='M3 4.8l5 3.6 5-3.6' fill='none' stroke='%23d8ecf8' stroke-width='1.3'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235e6ad2'/%3E%3Crect x='3' y='4.5' width='10' height='7' rx='1.4' fill='none' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M3.6 5.4L8 8.6l4.4-3.2' fill='none' stroke='%23fff' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap">
 <style>
   :root {
-    --canvas: #05060f; --ink: #d1e4fa; --frost: #98c0ef; --frost-hi: #d8ecf8; --glint: #c2ccff;
-    --quote: #c7d3ea; --body: #9da7ba; --muted: #81899b;
-    --wash: rgba(186,214,247,.06); --edge: rgba(186,207,247,.12); --edge-soft: rgba(186,214,247,.06);
-    --dot: rgba(186,207,247,.38); --ok: #94dbb0; --err: #f2a9a9;
-    --sans: "Untitled Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --display: "aeonikPro", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --ease: cubic-bezier(.6,.6,0,1);
+    --canvas: #010102; --s1: #0f1011; --s2: #141516; --s3: #18191a; --s4: #191a1b;
+    --line: #23252a; --line-2: #34343a; --line-3: #3e3e44;
+    --ink: #f7f8f8; --ink-2: #d0d6e0; --ink-3: #8a8f98; --ink-4: #62666d;
+    --brand: #5e6ad2; --brand-hover: #828fff; --ring: rgba(94,105,209,.5);
+    --ok: #27a644; --err: #eb5757;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.25,.1,.25,1);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: var(--canvas); color: var(--body); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--canvas); color: var(--ink-2); font: 400 16px/1.5 var(--sans); letter-spacing: -.05px;
+    font-feature-settings: "cv01", "ss03"; -webkit-font-smoothing: antialiased; }
   p { margin: 0; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
 
-  /* texte lumineux */
-  .lum { background: linear-gradient(180deg, var(--frost-hi), var(--frost)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 16px rgba(174,207,242,.24)); }
+  /* survol : halo qui suit la souris sur le bord (voir src/lueur.js) */
+  .glow { position: relative; isolation: isolate; }
+  .glow::before, .glow::after { content: ""; position: absolute; border-radius: inherit; pointer-events: none; opacity: 0;
+    transition: opacity .5s var(--ease); }
+  .glow::before { inset: -1px; padding: 1px; z-index: 2;
+    background: radial-gradient(220px circle at var(--x, 50%) var(--y, 0px), rgba(130,143,255,.7), rgba(130,143,255,0) 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .glow::after { inset: 0; z-index: -1;
+    background: radial-gradient(420px circle at var(--x, 50%) var(--y, 0px), rgba(130,143,255,.045), transparent 70%); }
+  @media (hover: hover) { .glow:hover::before, .glow:hover::after { opacity: 1; } }
 
   /* ouverture */
-  .hero { position: relative; max-width: 1040px; margin: 0 auto; padding: 72px 16px 8px; text-align: center; overflow: hidden; }
-  .hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 420px; pointer-events: none;
-    background: radial-gradient(ellipse 340px 260px at 50% 0, rgba(124,145,182,.16), transparent 70%); }
-  .eyebrow { position: relative; display: flex; justify-content: center; align-items: center; gap: 24px; font-size: 14px; line-height: 20px; color: var(--muted); }
-  .eyebrow::before, .eyebrow::after { content: ""; width: 56px; height: 1px; background: linear-gradient(to left, var(--edge), transparent); }
-  .eyebrow::after { background: linear-gradient(to right, var(--edge), transparent); }
-  h1 { position: relative; font: 500 48px/56px var(--display); margin: 16px 0 0; }
-  .promise { position: relative; max-width: 560px; margin: 16px auto 0; font-size: 20px; line-height: 28px; letter-spacing: -.01em; color: var(--body); }
-  .schema { position: relative; display: block; width: 100%; max-width: 640px; margin: 40px auto 0; font-family: var(--sans); }
+  .hero { padding-top: 88px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: 9999px;
+    background: var(--s2); color: var(--ink-2); font-size: 13px; font-weight: 500; letter-spacing: .1px; }
+  .mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 9999px; background: var(--brand); flex: none; }
+  .mark svg { width: 11px; height: 11px; }
+  h1 { margin: 20px 0 0; color: var(--ink); font-size: 56px; font-weight: 600; line-height: 1.1; letter-spacing: -1.8px; }
+  .lead { max-width: 520px; margin-top: 16px; color: var(--ink-3); font-size: 18px; line-height: 1.5; letter-spacing: -.1px; }
+
+  /* capture du produit */
+  .shot { margin: 48px 0 0; border: 1px solid var(--line); border-radius: 16px; background: var(--s1); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  .bar { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+  .bar i { width: 10px; height: 10px; border-radius: 9999px; background: var(--s4); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .bar span { flex: 1; text-align: center; margin-right: 46px; color: var(--ink-4); font-size: 12px; }
+  .scene { position: relative; height: 424px; overflow: hidden; border-radius: 0 0 15px 15px; background: #08090a; }
+  .scene::after { content: ""; position: absolute; inset: auto 0 0; height: 48px; background: linear-gradient(rgba(15,16,17,0), var(--s1)); pointer-events: none; }
+  .fiche { position: absolute; inset: 0 340px 0 0; padding: 28px 32px; }
+  .f-type { color: var(--ink-4); font-size: 12px; font-weight: 500; }
+  .f-nom { margin-top: 4px; color: var(--ink); font-size: 22px; font-weight: 500; letter-spacing: -.4px; }
+  .f-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; margin-top: 28px; }
+  .f-rows div { display: grid; gap: 8px; }
+  .f-rows b, .f-rows s { display: block; height: 8px; border-radius: 4px; background: var(--s3); }
+  .f-rows b { width: 64px; background: var(--s2); }
+  .f-rows div:nth-child(3n+1) s { width: 82%; } .f-rows div:nth-child(3n+2) s { width: 58%; } .f-rows div:nth-child(3n) s { width: 70%; }
+  .mock { position: absolute; top: 24px; right: 24px; width: 300px; padding: 14px 16px 16px; border: 1px solid var(--line-2); border-radius: 12px;
+    background: var(--s1); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 16px 40px rgba(0,0,0,.5);
+    font-size: 12px; color: var(--ink-2); transition: transform .6s var(--ease), border-color .6s var(--ease); }
+  .shot:hover .mock { transform: translateY(-3px); border-color: var(--line-3); }
+  .m-head { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: -.1px; }
+  .m-head .mark { border-radius: 5px; }
+  .m-head em { margin-left: auto; color: var(--ink-4); font-style: normal; font-size: 15px; }
+  .m-l { margin: 10px 0 5px; color: var(--ink-3); font-size: 11px; font-weight: 500; }
+  .m-in { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px;
+    background: var(--s2); color: var(--ink); white-space: nowrap; overflow: hidden; }
+  .m-in i { color: var(--ink-4); font-style: normal; font-size: 9px; }
+  .m-in.mono { font: 11px var(--mono); color: var(--ink-2); }
+  .m-row { display: grid; grid-template-columns: 96px 1fr; gap: 6px; }
+  .m-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .m-btns { display: flex; gap: 6px; margin-top: 14px; }
+  .m-btns span { display: grid; place-items: center; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--s2); color: var(--ink); font-weight: 500; }
+  .m-btns .m-go { flex: 1; border-color: transparent; background: var(--brand); color: #fff; transition: background-color .6s var(--ease); }
+  .shot:hover .m-go { background: #6c78dd; }
+  .m-ok { margin-top: 8px; color: var(--ok); font-size: 11px; }
 
   /* chapitres */
-  #app { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; display: grid; gap: 16px; }
-  .tile { position: relative; border: 1px solid var(--edge-soft); border-radius: 16px; padding: 28px;
-    box-shadow: rgba(216,236,248,.1) 0 1px 0 0 inset, rgba(168,216,245,.04) 0 24px 48px 0 inset;
-    background:
-      radial-gradient(circle at 12px 12px, var(--dot) 1.5px, transparent 2px),
-      radial-gradient(circle at calc(100% - 12px) 12px, var(--dot) 1.5px, transparent 2px),
-      radial-gradient(circle at 12px calc(100% - 12px), var(--dot) 1.5px, transparent 2px),
-      radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), var(--dot) 1.5px, transparent 2px),
-      rgba(186,214,247,.01); }
-  h2 { font: 500 28px/32px var(--display); margin: 0; width: fit-content; }
-  .sub { margin: 8px 0 20px; color: var(--body); }
-  .muted { color: var(--muted); font-size: 14px; line-height: 20px; margin-top: 12px; }
-  .err { color: var(--err); font-size: 14px; line-height: 20px; text-align: center; }
+  #app { display: grid; gap: 16px; padding-top: 32px; padding-bottom: 32px; }
+  .tile { border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: var(--s1); box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    transition: border-color .4s var(--ease); }
+  .tile:hover { border-color: var(--line-2); }
+  h2 { margin: 0; color: var(--ink); font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -.4px; }
+  .sub { margin: 6px 0 4px; color: var(--ink-3); font-size: 14px; }
+  .muted { margin-top: 12px; color: var(--ink-3); font-size: 14px; }
+  .err { color: var(--err); font-size: 14px; text-align: center; }
   .err:empty { display: none; }
   .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
   .row.center { justify-content: center; margin: 24px 0 8px; }
 
   /* champs */
-  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; color: var(--muted); margin-top: 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; color: var(--ink-3); font-size: 13px; font-weight: 500; }
   .field input { width: min(100%, 460px); }
-  input, select { font: 400 15px var(--sans); color: var(--ink); background: rgba(186,214,247,.04); border: 1px solid var(--edge); border-radius: 10px; height: 40px; padding: 0 12px; min-width: 0; transition: border-color .45s var(--ease), background-color .45s var(--ease); }
-  input::placeholder { color: rgba(199,211,234,.38); }
-  input:hover, select:hover { background: rgba(186,214,247,.06); }
-  input:focus, select:focus { outline: 2px solid rgba(194,204,255,.3); outline-offset: 1px; border-color: rgba(194,204,255,.4); }
-  option { background: #10121d; color: var(--ink); }
-  .conss { display: grid; gap: 8px; margin-top: 8px; }
+  input, select { min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--s2);
+    color: var(--ink); font: 400 14px var(--sans); letter-spacing: 0;
+    transition: border-color .2s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease); }
+  input::placeholder { color: var(--ink-4); }
+  input:hover, select:hover { border-color: var(--line-2); background: var(--s3); }
+  input:focus, select:focus { outline: none; border-color: var(--line-2); box-shadow: 0 0 0 2px var(--ring); }
+  option { background: var(--s3); color: var(--ink); }
+  .conss { display: grid; gap: 8px; margin-top: 6px; }
   .cons { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1.5fr) 140px auto auto; gap: 8px; align-items: center; }
 
-  /* capsules */
-  .capsule { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 16px; border: 0; border-radius: 9999px;
-    background: var(--wash); color: var(--ink); box-shadow: rgba(186,215,247,.12) 0 0 0 1px inset; backdrop-filter: blur(4px);
-    font: 400 14px/36px var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap;
-    transition: background-color .45s var(--ease), box-shadow .45s var(--ease); }
-  .capsule:hover { background: rgba(186,214,247,.1); box-shadow: rgba(194,204,255,.28) 0 0 0 1px inset; }
-  .capsule:focus-visible { outline: 2px solid rgba(194,204,255,.3); outline-offset: 2px; }
-  .capsule:disabled { opacity: .45; cursor: default; }
-  .bm { font-weight: 500; cursor: grab; background: rgba(186,214,247,.1);
-    box-shadow: rgba(194,204,255,.45) 0 0 0 1px inset, 0 0 28px rgba(152,192,239,.22); }
-  .icon { width: 32px; height: 32px; border: 0; border-radius: 9999px; background: none; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; transition: background-color .45s var(--ease), color .45s var(--ease); }
-  .icon:hover { background: var(--wash); color: var(--ink); }
-  .icon:focus-visible { outline: 2px solid rgba(194,204,255,.3); }
+  /* boutons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--s2); color: var(--ink); font: 500 14px/1.2 var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+  .btn:hover { border-color: var(--line-2); background: var(--s4); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { border-color: transparent; background: var(--brand); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+  .btn.primary:hover { background: var(--brand-hover); }
+  .btn.primary:focus-visible { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 2px var(--ring); }
+  .bm { height: 40px; padding: 0 18px; cursor: grab; }
+  .icon { width: 32px; height: 32px; border: 0; border-radius: 6px; background: none; color: var(--ink-3); font-size: 18px; line-height: 1; cursor: pointer;
+    transition: background-color .2s var(--ease), color .2s var(--ease); }
+  .icon:hover { background: var(--s4); color: var(--ink); }
+  .icon:focus-visible { outline: 2px solid var(--ring); }
 
-  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 16px 48px; }
+  footer { padding: 8px 0 56px; color: var(--ink-4); font-size: 12px; text-align: center; }
 
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+    .shot:hover .mock { transform: none; }
+  }
+  @media (pointer: coarse) { input, select, .btn { height: 44px; } }
+  @media (max-width: 760px) {
+    .fiche { display: none; }
+    .mock { left: 50%; right: auto; transform: translateX(-50%); max-width: calc(100% - 32px); }
+    .shot:hover .mock { transform: translateX(-50%); }
+  }
   @media (max-width: 640px) {
-    .hero { padding-top: 48px; }
-    h1 { font-size: 36px; line-height: 42px; }
-    .promise { font-size: 18px; line-height: 26px; }
-    .schema { display: none; }
-    .tile { padding: 24px 18px; }
-    .cons { grid-template-columns: 1fr 1fr; padding-bottom: 12px; border-bottom: 1px solid var(--edge-soft); }
+    .wrap { padding: 0 16px; }
+    .hero { padding-top: 56px; }
+    h1 { font-size: 38px; letter-spacing: -1px; }
+    .lead { font-size: 17px; }
+    .shot { margin-top: 32px; }
+    .tile { padding: 20px 16px; }
+    .cons { grid-template-columns: 1fr 1fr; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   }
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="eyebrow">Favori Salesforce</div>
-  <h1 class="lum">Confirmation de RDV</h1>
-  <p class="promise">Le mail de confirmation rédigé depuis la fiche du client,<br>prêt à coller dans Outlook.</p>
-  <svg class="schema" viewBox="0 0 640 170" role="img" aria-label="Fiche client Salesforce, puis le favori rédige le mail, puis on le colle dans Outlook">
-    <defs>
-      <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#98c0ef" stop-opacity=".28"/><stop offset="1" stop-color="#98c0ef" stop-opacity="0"/></radialGradient>
-      <linearGradient id="lumg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8ecf8"/><stop offset="1" stop-color="#98c0ef"/></linearGradient>
-      <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bacff7" stop-opacity=".22"/><stop offset=".25" stop-color="#bacff7" stop-opacity=".08"/><stop offset="1" stop-color="#bacff7" stop-opacity=".06"/></linearGradient>
-      <radialGradient id="fadeg" cx="50%" cy="50%" r="55%"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
-      <mask id="fade"><rect width="640" height="170" fill="url(#fadeg)"/></mask>
-    </defs>
-    <g mask="url(#fade)" fill="none" stroke="rgba(186,207,247,.10)" stroke-width="1">
-      <path d="M320 42 V26 L330 16 H470 L480 6 H640"/>
-      <path d="M320 128 V144 L310 154 H170 L160 164 H0"/>
-      <path d="M95 58 V40 L85 30 H0"/>
-      <path d="M545 112 V130 L555 140 H640"/>
-      <path d="M240 18 H140 L130 8 H40" stroke-dasharray="3 5"/>
-      <path d="M400 152 H500 L510 162 H600" stroke-dasharray="3 5"/>
-    </g>
-    <circle cx="320" cy="85" r="110" fill="url(#glow)"/>
-    <!-- liaisons -->
-    <g stroke="rgba(152,192,239,.45)" stroke-width="1" fill="none"><path d="M170 85 H238"/><path d="M402 85 H470"/></g>
-    <g fill="#98c0ef"><circle cx="170" cy="85" r="2.5"/><circle cx="238" cy="85" r="2.5"/><circle cx="402" cy="85" r="2.5"/><circle cx="470" cy="85" r="2.5"/></g>
-    <!-- modules -->
-    <g>
-      <rect x="20.5" y="55.5" width="150" height="60" rx="10" fill="#0a0c17" stroke="url(#rim)"/>
-      <text x="95" y="82" text-anchor="middle" font-size="14" fill="#c7d3ea">Fiche client</text>
-      <text x="95" y="100" text-anchor="middle" font-size="12" fill="#81899b">Salesforce</text>
-    </g>
-    <g>
-      <rect x="238.5" y="42.5" width="164" height="86" rx="12" fill="#10121d" stroke="rgba(194,204,255,.38)"/>
-      <path d="M252 43 H389" stroke="rgba(216,236,248,.55)"/>
-      <text x="320" y="82" text-anchor="middle" font-size="19" font-weight="500" font-family="Manrope, system-ui, sans-serif" fill="url(#lumg)">Favori</text>
-      <text x="320" y="103" text-anchor="middle" font-size="12" fill="#9da7ba">rédige le mail</text>
-      <circle cx="252" cy="56" r="1.6" fill="#c2ccff"/><circle cx="389" cy="56" r="1.6" fill="#c2ccff"/>
-      <circle cx="252" cy="115" r="1.6" fill="#c2ccff" opacity=".5"/><circle cx="389" cy="115" r="1.6" fill="#c2ccff" opacity=".5"/>
-    </g>
-    <g>
-      <rect x="470.5" y="55.5" width="150" height="60" rx="10" fill="#0a0c17" stroke="url(#rim)"/>
-      <text x="545" y="82" text-anchor="middle" font-size="14" fill="#c7d3ea">Outlook</text>
-      <text x="545" y="100" text-anchor="middle" font-size="12" fill="#81899b">coller (Ctrl+V)</text>
-    </g>
-  </svg>
+<header class="hero wrap">
+  <div class="badge"><span class="mark"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.8" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M2.8 4.6L8 8.4l5.2-3.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Favori Salesforce</div>
+  <h1>Confirmation de RDV</h1>
+  <p class="lead">Le mail de confirmation rédigé depuis la fiche du client, prêt à coller dans Outlook.</p>
+  <figure class="shot glow" aria-hidden="true">
+    <div class="bar"><i></i><i></i><i></i><span>Fiche client · Salesforce</span></div>
+    <div class="scene">
+      <div class="fiche">
+        <div class="f-type">Piste</div>
+        <div class="f-nom">Madame Jeanne DUPONT</div>
+        <div class="f-rows"><div><b></b><s></s></div><div><b></b><s></s></div><div><b></b><s></s></div><div><b></b><s></s></div><div><b></b><s></s></div><div><b></b><s></s></div><div><b></b><s></s></div><div><b></b><s></s></div></div>
+      </div>
+      <div class="mock">
+        <div class="m-head"><span class="mark"><svg viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.8" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M2.8 4.6L8 8.4l5.2-3.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Confirmation de RDV<em>×</em></div>
+        <div class="m-l">Client</div>
+        <div class="m-row"><div class="m-in">Madame <i>▾</i></div><div class="m-in">DUPONT</div></div>
+        <div class="m-l">Consultant</div>
+        <div class="m-in">Claire MARTIN <i>▾</i></div>
+        <div class="m-two"><div><div class="m-l">Date</div><div class="m-in">16/12/2026</div></div><div><div class="m-l">Heure</div><div class="m-in">10:00 <i>▾</i></div></div></div>
+        <div class="m-l">Lien de la réunion Teams</div>
+        <div class="m-in mono">https://teams.microsoft.com/meet/…</div>
+        <div class="m-btns"><span class="m-go">Copier le mail</span><span>Copier l'objet</span></div>
+        <div class="m-ok">Mail copié. Colle-le dans Outlook (Ctrl+V).</div>
+      </div>
+    </div>
+  </figure>
 </header>
-<main id="app"><p class="muted">Chargement…</p></main>
+<main id="app" class="wrap"><p class="muted">Chargement…</p></main>
 <script src="app.js"></script>
 </body>
 </html>

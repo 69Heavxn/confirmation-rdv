@@ -2,6 +2,7 @@
 // et les consultants, puis on glisse le favori dans la barre de favoris.
 // Les réglages restent dans ce navigateur et sont mis dans le favori lui-même.
 import { h, copyText } from './dom.js';
+import { lueur } from './lueur.js';
 
 /* global __VERSION__, __FAVORI__ */
 const KEY = 'confirmation.cfg';
@@ -66,9 +67,9 @@ function favoriHref(cfg) {
 let cfg = charger();
 
 function render() {
-  const favori = h('a', { class: 'capsule bm', title: 'Glisse-moi dans la barre de favoris' }, 'Confirmation RDV');
+  const favori = h('a', { class: 'btn primary bm', title: 'Glisse-moi dans la barre de favoris' }, 'Confirmation RDV');
   const favoriErr = h('p', { class: 'err' });
-  const copie = h('button', { class: 'capsule', type: 'button' }, 'Copier le code du favori');
+  const copie = h('button', { class: 'btn', type: 'button' }, 'Copier le code du favori');
   const copieMsg = h('span', { class: 'muted' });
   copie.addEventListener('click', async () => {
     copieMsg.textContent = (await copyText(favori.href)) ? 'Code copié.' : 'Copie impossible.';
@@ -108,16 +109,16 @@ function render() {
   });
 
   app.replaceChildren(
-    h('section', { class: 'tile' },
-      h('h2', { class: 'lum' }, 'Réglages'),
+    h('section', { class: 'tile glow' },
+      h('h2', {}, 'Réglages'),
       h('p', { class: 'sub' }, 'Ils restent dans ce navigateur et sont copiés dans le favori.'),
       h('label', { class: 'field' }, 'Objet du mail', objet),
       h('div', { class: 'field' }, 'Consultants'),
       h('div', { class: 'conss' }, lignes),
       h('div', { class: 'row' },
-        h('button', { class: 'capsule', type: 'button', onclick: () => { cfg.consultants.push(vide()); sauver(cfg); render(); } }, '+ Ajouter un consultant'))),
-    h('section', { class: 'tile' },
-      h('h2', { class: 'lum' }, 'Installer le favori'),
+        h('button', { class: 'btn', type: 'button', onclick: () => { cfg.consultants.push(vide()); sauver(cfg); render(); } }, '+ Ajouter un consultant'))),
+    h('section', { class: 'tile glow' },
+      h('h2', {}, 'Installer le favori'),
       h('p', { class: 'sub' }, 'Affiche la barre de favoris (Ctrl+Maj+B), puis fais glisser ce bouton dedans.'),
       h('div', { class: 'row center' }, favori),
       favoriErr,
@@ -126,7 +127,9 @@ function render() {
       h('p', { class: 'muted' }, 'Si tu changes les réglages, refais le favori (supprime l\'ancien).')),
     h('footer', {}, `Confirmation de RDV ${__VERSION__}`),
   );
+  for (const el of app.querySelectorAll('.glow')) lueur(el);
   maj();
 }
 
+lueur(document.querySelector('.shot'));
 render();

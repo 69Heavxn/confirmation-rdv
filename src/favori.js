@@ -4,6 +4,7 @@
 // copie le mail et l'objet pour les coller dans Outlook.
 import { parseName, civiliteOf, nomDeFamille } from './text.js';
 import { mailLines, toHtml, toText, HEURES, FONT, lienTeams, lienValide, estTeams } from './mail.js';
+import { lueur } from './lueur.js';
 
 // réglages (objet, consultants) mis dans le favori par la page d'installation
 const CFG = JSON.parse(decodeURIComponent('__CONFIG__'));
@@ -164,54 +165,75 @@ function h(tag, props, ...kids) {
 const CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; }
-.p { position: fixed; top: 96px; right: 16px; z-index: 2147483000; width: 412px; max-width: calc(100vw - 32px); max-height: calc(100vh - 112px); overflow: auto;
-  background: radial-gradient(ellipse 260px 140px at 50% 0, rgba(124,145,182,.14), transparent 70%), #05060f;
-  color: #9da7ba; border: 1px solid rgba(186,207,247,.14); border-radius: 16px; color-scheme: dark;
-  box-shadow: rgba(216,236,248,.2) 0 1px 1px 0 inset, rgba(168,216,245,.06) 0 24px 48px 0 inset, 0 16px 48px rgba(5,6,15,.45);
-  font: 400 14px/20px "Untitled Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; padding: 16px 20px 20px;
-  scrollbar-color: rgba(186,207,247,.18) transparent; }
-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-h1 { flex: 1; margin: 0; font: 500 20px/26px "aeonikPro", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: linear-gradient(180deg, #d8ecf8, #98c0ef); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 12px rgba(174,207,242,.24)); }
-.x { width: 30px; height: 30px; border: 0; border-radius: 9999px; background: none; color: #81899b; font-size: 20px; line-height: 1; cursor: pointer;
-  transition: background-color .45s cubic-bezier(.6,.6,0,1), color .45s cubic-bezier(.6,.6,0,1); }
-.x:hover { background: rgba(186,214,247,.06); color: #d1e4fa; }
-label { display: block; margin-top: 12px; color: #81899b; font-size: 12px; line-height: 16px; }
-.row { display: flex; gap: 8px; margin-top: 5px; }
+.p { position: fixed; top: 96px; right: 16px; z-index: 2147483000; width: 412px; max-width: calc(100vw - 32px); isolation: isolate;
+  background: #0f1011; color: #d0d6e0; border: 1px solid #23252a; border-radius: 12px; color-scheme: dark;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 16px 48px rgba(0,0,0,.38), 0 2px 8px rgba(0,0,0,.22);
+  font: 400 14px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.in { max-height: calc(100vh - 112px); overflow: auto; padding: 14px 18px 18px; border-radius: inherit; scrollbar-color: #34343a transparent; }
+.p::before, .p::after { content: ""; position: absolute; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+.p::before { inset: -1px; padding: 1px; z-index: 2;
+  background: radial-gradient(200px circle at var(--x, 50%) var(--y, 0px), rgba(130,143,255,.75), rgba(130,143,255,0) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.p::after { inset: 0; z-index: -1; background: radial-gradient(360px circle at var(--x, 50%) var(--y, 0px), rgba(130,143,255,.05), transparent 70%); }
+@media (hover: hover) { .p:hover::before, .p:hover::after { opacity: 1; } }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+.mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #5e6ad2; flex: none; }
+h1 { flex: 1; margin: 0; color: #f7f8f8; font-size: 15px; font-weight: 600; line-height: 22px; letter-spacing: -.2px; }
+.x { width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: #8a8f98; font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+  transition: background-color .2s ease, color .2s ease; }
+.x:hover { background: #191a1b; color: #f7f8f8; }
+.x:focus-visible { outline: 2px solid rgba(94,105,209,.5); }
+label { display: block; margin-top: 12px; color: #8a8f98; font-size: 12px; font-weight: 500; line-height: 16px; }
+.row { display: flex; gap: 8px; margin-top: 6px; }
 .row > * { min-width: 0; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-input, select { font: inherit; font-size: 14px; color: #d1e4fa; height: 36px; padding: 0 10px; border: 1px solid rgba(186,207,247,.12); border-radius: 10px;
-  background: rgba(186,214,247,.04); width: 100%; margin-top: 5px;
-  transition: border-color .45s cubic-bezier(.6,.6,0,1), background-color .45s cubic-bezier(.6,.6,0,1); }
-input::placeholder { color: rgba(199,211,234,.38); }
-input:hover, select:hover { background: rgba(186,214,247,.06); }
+input, select { width: 100%; height: 34px; margin-top: 6px; padding: 0 10px; border: 1px solid #23252a; border-radius: 8px; background: #141516;
+  color: #f7f8f8; font: inherit; font-size: 14px;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+input::placeholder { color: #62666d; }
+input:hover, select:hover { border-color: #34343a; background: #18191a; }
+input:focus, select:focus { outline: none; border-color: #34343a; box-shadow: 0 0 0 2px rgba(94,105,209,.5); }
 .row input, .row select { margin-top: 0; }
 .row select { width: 122px; flex: none; }
-input:focus, select:focus { outline: 2px solid rgba(194,204,255,.3); outline-offset: 1px; border-color: rgba(194,204,255,.4); }
-option { background: #10121d; color: #d1e4fa; }
-.note { font-size: 12px; line-height: 16px; color: #e8c27a; margin-top: 5px; }
+option { background: #18191a; color: #f7f8f8; }
+.note { margin-top: 6px; color: #f2c94c; font-size: 12px; line-height: 16px; }
 .note:empty { display: none; }
 .btns { display: flex; gap: 8px; margin-top: 16px; }
-.btns button { height: 36px; padding: 0 16px; border: 0; border-radius: 9999px; font: inherit; font-size: 14px; cursor: pointer; color: #d1e4fa;
-  background: rgba(186,214,247,.06); box-shadow: rgba(186,215,247,.12) 0 0 0 1px inset; backdrop-filter: blur(4px);
-  transition: background-color .45s cubic-bezier(.6,.6,0,1), box-shadow .45s cubic-bezier(.6,.6,0,1); }
-.btns button:hover { background: rgba(186,214,247,.1); box-shadow: rgba(194,204,255,.28) 0 0 0 1px inset; }
-.btns button:focus-visible { outline: 2px solid rgba(194,204,255,.3); outline-offset: 2px; }
-.go { flex: 1; font-weight: 500 !important; background: rgba(186,214,247,.1) !important; box-shadow: rgba(194,204,255,.45) 0 0 0 1px inset, 0 0 24px rgba(152,192,239,.18) !important; }
-.go:hover { background: rgba(186,214,247,.14) !important; }
-.msg { font-size: 13px; line-height: 18px; margin-top: 10px; }
+.btns button { height: 34px; padding: 0 14px; border: 1px solid #23252a; border-radius: 8px; background: #141516; color: #f7f8f8;
+  font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.btns button:hover { border-color: #34343a; background: #191a1b; }
+.btns button:active { transform: translateY(1px); }
+.btns button:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(94,105,209,.5); }
+.btns .go { flex: 1; border-color: transparent; background: #5e6ad2; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+.btns .go:hover { border-color: transparent; background: #828fff; }
+.btns .go:focus-visible { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 2px rgba(94,105,209,.5); }
+.msg { margin-top: 10px; font-size: 13px; line-height: 18px; }
 .msg:empty { display: none; }
-.msg.ok { color: #94dbb0; }
-.msg.err { color: #f2a9a9; }
-.ap { margin-top: 16px; border-top: 1px solid rgba(186,207,247,.08); padding-top: 12px; }
-.ap > div:first-child { font-size: 12px; line-height: 16px; color: #81899b; margin-bottom: 8px; }
-.mail { ${FONT}; line-height: 1.35; color: #000; background: #fff; border-radius: 12px; padding: 12px 14px; user-select: text;
-  box-shadow: rgba(186,207,247,.2) 0 0 0 1px; }
+.msg.ok { color: #27a644; }
+.msg.err { color: #eb5757; }
+.ap { margin-top: 16px; padding-top: 12px; border-top: 1px solid #23252a; }
+.ap > div:first-child { margin-bottom: 8px; color: #8a8f98; font-size: 12px; font-weight: 500; line-height: 16px; }
+.mail { ${FONT}; line-height: 1.35; color: #000; background: #fff; border-radius: 8px; padding: 12px 14px; user-select: text; }
 .mail p { margin: 0; }
 .mail a { color: #0563c1; }
 .mail .trou { color: #8a5300; background: #fff1d6; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { *, .p::before, .p::after { transition: none !important; } }
 `;
+
+// petite enveloppe blanche du titre (sans innerHTML)
+function enveloppe() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  };
+  const trait = { fill: 'none', stroke: '#fff', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  const svg = el('svg', { viewBox: '0 0 16 16', width: '13', height: '13', 'aria-hidden': 'true' });
+  svg.append(el('rect', { x: '2', y: '3.5', width: '12', height: '9', rx: '1.8', ...trait }), el('path', { d: 'M2.8 4.6L8 8.4l5.2-3.8', ...trait }));
+  return svg;
+}
 
 function ouvrir(client) {
   const host = h('div', { id: ID });
@@ -298,8 +320,9 @@ function ouvrir(client) {
     msg.textContent = ok ? 'Objet copié. Colle-le dans Outlook (Ctrl+V).' : 'La copie n\'a pas marché.';
   }
 
-  root.append(st, h('div', { class: 'p', role: 'dialog', 'aria-label': 'Confirmation de RDV' },
-    h('header', {}, h('h1', {}, 'Confirmation de RDV'), h('button', { class: 'x', title: 'Fermer', 'aria-label': 'Fermer', onclick: fermer }, '×')),
+  const boite = h('div', { class: 'p', role: 'dialog', 'aria-label': 'Confirmation de RDV' }, h('div', { class: 'in' },
+    h('header', {}, h('span', { class: 'mark' }, enveloppe()), h('h1', {}, 'Confirmation de RDV'),
+      h('button', { class: 'x', title: 'Fermer', 'aria-label': 'Fermer', onclick: fermer }, '×')),
     h('label', {}, 'Client', h('div', { class: 'row' }, civ, nom)),
     h('label', {}, 'Consultant', cons),
     h('div', { class: 'two' }, h('label', {}, 'Date', date), h('label', {}, 'Heure', heure)),
@@ -309,6 +332,8 @@ function ouvrir(client) {
       h('button', { class: 'sub', onclick: copierObjet }, 'Copier l\'objet')),
     msg,
     h('div', { class: 'ap' }, h('div', {}, 'Aperçu'), mail)));
+  lueur(boite);
+  root.append(st, boite);
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermer(); });
 
   // recliquer sur le favori (autre fiche) met à jour le client
