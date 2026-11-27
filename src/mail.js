@@ -29,14 +29,20 @@ export const nomMaj = (nom) => String(nom || '').replace(/\s+/g, ' ').trim().toL
 
 // Lignes du mail. Une ligne = liste de morceaux : texte, ou { href, text } pour un lien.
 // Ligne vide = []. `trou` remplace ce qui manque (pour l'aperçu).
-export function mailLines({ civilite, nom, consultant, date, heure, teams }, trou = (q) => `[${q}]`) {
+// mode 'visio' (lien Teams) ou 'physique' (RDV dans nos bureaux, à l'adresse donnée).
+export function mailLines({ mode, civilite, nom, consultant, date, heure, teams, adresse }, trou = (q) => `[${q}]`) {
   const c = consultant || {};
   const f = !!c.feminin;
+  const physique = mode === 'physique';
   const email = c.email || trou('e-mail du consultant');
+  const jourJ = physique
+    ? [['2. RENDEZ-VOUS LE JOUR J'], [`Au ${adresse || trou('adresse du bureau')}`]]
+    : [['2. CONNEXION LE JOUR J'],
+      [teams ? { href: teams, text: "Veuillez cliquer ici pour rejoindre l'échange." } : `Veuillez cliquer ici pour rejoindre l'échange. ${trou('lien Teams')}`]];
   return [
     [`${civilite === 'Madame' ? 'Chère' : civilite === 'Monsieur' ? 'Cher' : 'Cher/Chère'} ${civilite || trou('civilité')} ${nomMaj(nom) || trou('nom')},`],
     [],
-    [`Je vous confirme votre rendez-vous en visioconférence le ${dateFr(date) || trou('date')} à ${heureFr(heure) || trou('heure')}, avec ${f ? 'notre consultante' : 'notre consultant'}, ${c.nom || trou('consultant')}.`],
+    [`Je vous confirme votre rendez-vous ${physique ? 'dans nos bureaux' : 'en visioconférence'} le ${dateFr(date) || trou('date')} à ${heureFr(heure) || trou('heure')}, avec ${f ? 'notre consultante' : 'notre consultant'}, ${c.nom || trou('consultant')}.`],
     [],
     [`1. ÉTAPE PRÉALABLE${NBSP}: Transmission de votre relevé de carrière`],
     [`Pour permettre une analyse exhaustive de votre situation, merci de transmettre votre relevé de carrière à jour avant le rendez-vous directement à${NBSP}: `,
@@ -44,8 +50,7 @@ export function mailLines({ civilite, nom, consultant, date, heure, teams }, tro
     [],
     [`Besoin d'aide${NBSP}? Vous trouverez en pièces jointes les guides pour télécharger ce document sur Info-Retraite ou l’Assurance Retraite.`],
     [],
-    ['2. CONNEXION LE JOUR J'],
-    [teams ? { href: teams, text: "Veuillez cliquer ici pour rejoindre l'échange." } : `Veuillez cliquer ici pour rejoindre l'échange. ${trou('lien Teams')}`],
+    ...jourJ,
     [`Contact direct ${f ? 'de la consultante' : 'du consultant'}${NBSP}: ${c.tel || trou('téléphone')}.`],
     [],
     ['Je reste à votre disposition pour toute précision.'],

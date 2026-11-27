@@ -72,6 +72,21 @@ test('consultante, Monsieur, liens dans le HTML', () => {
   assert.doesNotMatch(html, /Bien à vous/);
 });
 
+test('RDV physique : dans nos bureaux, à l\'adresse du bureau', () => {
+  const adresse = '10 rue Exemple, 75000 Paris (2e étage)';
+  const lines = mailLines({ mode: 'physique', civilite: 'Madame', nom: 'Leroy', consultant: claire, date: '2026-12-08', heure: '10:00', teams: TEAMS, adresse });
+  const txt = toText(lines).split('\r\n');
+  assert.equal(txt[2], `Je vous confirme votre rendez-vous dans nos bureaux le mardi 8 décembre 2026 à 10${NB}:00, avec notre consultante, Claire MARTIN.`);
+  assert.deepEqual(txt.slice(9, 12), ['2. RENDEZ-VOUS LE JOUR J', `Au ${adresse}`, `Contact direct de la consultante${NB}: 01 23 45 67 89.`]);
+  assert.equal(txt.length, 16);
+  const html = toHtml(lines);
+  assert.doesNotMatch(html, /teams|Veuillez cliquer/);
+  assert.equal((html.match(/<a /g) || []).length, 1);
+  assert.match(toText(mailLines({ mode: 'physique', consultant: paul })), /\nAu \[adresse du bureau\]\r/);
+  // sans mode : visio, comme avant
+  assert.match(toText(mailLines({ civilite: 'Madame', nom: 'x', consultant: paul })), /en visioconférence/);
+});
+
 test('ce qui manque est signalé dans l\'aperçu', () => {
   const txt = toText(mailLines({ civilite: '', nom: '', consultant: null, date: '', heure: '', teams: '' }));
   for (const q of ['civilité', 'nom', 'date', 'heure', 'consultant', 'lien Teams', 'téléphone']) assert.ok(txt.includes(`[${q}]`), q);

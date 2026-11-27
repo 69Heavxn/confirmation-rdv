@@ -7,14 +7,16 @@ import { lueur } from './lueur.js';
 /* global __VERSION__, __FAVORI__ */
 const KEY = 'confirmation.cfg';
 const app = document.getElementById('app');
-const vide = () => ({ nom: '', email: '', tel: '', feminin: false });
+const vide = () => ({ nom: '', email: '', tel: '', feminin: false, adresse: '' });
 const str = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 
 function nettoyer(c) {
   const list = Array.isArray(c && c.consultants) ? c.consultants.slice(0, 20) : [];
   return {
     objet: str(c && c.objet, 200),
-    consultants: list.map((x) => ({ nom: str(x.nom, 80), email: str(x.email, 120), tel: str(x.tel, 30), feminin: !!x.feminin })),
+    consultants: list.map((x) => ({
+      nom: str(x.nom, 80), email: str(x.email, 120), tel: str(x.tel, 30), feminin: !!x.feminin, adresse: str(x.adresse, 160),
+    })),
   };
 }
 
@@ -105,7 +107,8 @@ function render() {
       h('button', {
         class: 'icon', type: 'button', title: 'Supprimer', 'aria-label': `Supprimer ${c.nom || 'ce consultant'}`,
         onclick: () => { cfg.consultants.splice(i, 1); sauver(cfg); render(); },
-      }, '×'));
+      }, '×'),
+      champ('adresse', { type: 'text', class: 'adr', placeholder: 'adresse du bureau (RDV physique)', 'aria-label': 'Adresse du bureau', maxlength: 160 }));
   });
 
   app.replaceChildren(

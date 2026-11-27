@@ -56,7 +56,7 @@
   .bar { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-bottom: 1px solid var(--line); }
   .bar i { width: 10px; height: 10px; border-radius: 9999px; background: var(--s4); box-shadow: inset 0 0 0 1px var(--line-2); }
   .bar span { flex: 1; text-align: center; margin-right: 46px; color: var(--ink-4); font-size: 12px; }
-  .scene { position: relative; height: 424px; overflow: hidden; border-radius: 0 0 15px 15px; background: #08090a; }
+  .scene { position: relative; height: 460px; overflow: hidden; border-radius: 0 0 15px 15px; background: #08090a; }
   .scene::after { content: ""; position: absolute; inset: auto 0 0; height: 48px; background: linear-gradient(rgba(15,16,17,0), var(--s1)); pointer-events: none; }
   .fiche { position: absolute; inset: 0 340px 0 0; padding: 28px 32px; }
   .f-type { color: var(--ink-4); font-size: 12px; font-weight: 500; }
@@ -73,6 +73,10 @@
   .m-head { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: -.1px; }
   .m-head .mark { border-radius: 5px; }
   .m-head em { margin-left: auto; color: var(--ink-4); font-style: normal; font-size: 15px; }
+  .m-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 10px; padding: 2px; border: 1px solid var(--line); border-radius: 7px;
+    background: var(--s2); color: var(--ink-3); font-size: 11px; font-weight: 500; text-align: center; }
+  .m-seg span { height: 22px; line-height: 22px; border-radius: 5px; }
+  .m-seg .on { background: #232326; color: var(--ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
   .m-l { margin: 10px 0 5px; color: var(--ink-3); font-size: 11px; font-weight: 500; }
   .m-in { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px;
     background: var(--s2); color: var(--ink); white-space: nowrap; overflow: hidden; }
@@ -111,6 +115,8 @@
   option { background: var(--s3); color: var(--ink); }
   .conss { display: grid; gap: 8px; margin-top: 6px; }
   .cons { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1.5fr) 140px auto auto; gap: 8px; align-items: center; }
+  .cons .adr { grid-column: 1 / 5; }
+  .cons + .cons { padding-top: 10px; border-top: 1px solid var(--line); }
 
   /* boutons */
   .btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px;
@@ -149,6 +155,8 @@
     .shot { margin-top: 32px; }
     .tile { padding: 20px 16px; }
     .cons { grid-template-columns: 1fr 1fr; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .cons + .cons { border-top: 0; }
+    .cons .adr { grid-column: 1 / -1; }
   }
 </style>
 </head>
@@ -167,6 +175,7 @@
       </div>
       <div class="mock">
         <div class="m-head"><span class="mark"><svg viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.8" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M2.8 4.6L8 8.4l5.2-3.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Confirmation de RDV<em>×</em></div>
+        <div class="m-seg"><span class="on">Visio</span><span>Physique</span></div>
         <div class="m-l">Client</div>
         <div class="m-row"><div class="m-in">Madame <i>▾</i></div><div class="m-in">DUPONT</div></div>
         <div class="m-l">Consultant</div>

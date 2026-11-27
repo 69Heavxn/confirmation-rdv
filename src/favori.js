@@ -1,7 +1,7 @@
 // Favori « Confirmation RDV » : sur la fiche Salesforce, ouvre un panneau qui
 // rédige le mail de confirmation (civilité et nom du client déjà remplis).
-// On choisit le consultant, la date, l'heure, on colle le lien Teams, puis on
-// copie le mail et l'objet pour les coller dans Outlook.
+// On choisit visio ou RDV physique, le consultant, la date, l'heure, puis le lien
+// Teams (visio) ou le bureau (physique), et on copie le mail et l'objet pour Outlook.
 import { parseName, civiliteOf, nomDeFamille } from './text.js';
 import { mailLines, toHtml, toText, HEURES, FONT, lienTeams, lienValide, estTeams } from './mail.js';
 import { lueur } from './lueur.js';
@@ -183,6 +183,13 @@ h1 { flex: 1; margin: 0; color: #f7f8f8; font-size: 15px; font-weight: 600; line
   transition: background-color .2s ease, color .2s ease; }
 .x:hover { background: #191a1b; color: #f7f8f8; }
 .x:focus-visible { outline: 2px solid rgba(94,105,209,.5); }
+[hidden] { display: none !important; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 12px; padding: 2px; border: 1px solid #23252a; border-radius: 8px; background: #141516; }
+.seg button { height: 28px; border: 0; border-radius: 6px; background: none; color: #8a8f98; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background-color .25s ease, color .25s ease, box-shadow .25s ease; }
+.seg button:hover { color: #d0d6e0; }
+.seg button[aria-pressed="true"] { background: #232326; color: #f7f8f8; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.3); }
+.seg button:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(94,105,209,.5); }
 label { display: block; margin-top: 12px; color: #8a8f98; font-size: 12px; font-weight: 500; line-height: 16px; }
 .row { display: flex; gap: 8px; margin-top: 6px; }
 .row > * { min-width: 0; }
@@ -256,13 +263,37 @@ function ouvrir(client) {
   const heure = h('select', {}, h('option', { value: '' }, 'Choisir…'), HEURES.map((t) => h('option', { value: t }, t)));
   const teams = h('input', { type: 'text', placeholder: 'Coller ici le lien de la réunion Teams', autocomplete: 'off', spellcheck: 'false' });
   const teamsNote = h('div', { class: 'note' });
+  // RDV physique : les adresses des bureaux viennent des réglages (une par consultant)
+  const adresses = [...new Set(CFG.consultants.map((c) => (c.adresse || '').trim()).filter(Boolean))];
+  const bureau = h('select', {}, h('option', { value: '' }, 'Choisir…'), adresses.map((a) => h('option', { value: a }, a)));
+  const bureauNote = h('div', { class: 'note' }, adresses.length ? '' : 'Aucune adresse de bureau dans les réglages du favori.');
+  let mode = 'visio';
+  const btnVisio = h('button', { type: 'button', 'aria-pressed': 'true' }, 'Visio');
+  const btnPhysique = h('button', { type: 'button', 'aria-pressed': 'false' }, 'Physique');
+  const champTeams = h('label', {}, 'Lien de la réunion Teams', teams, teamsNote);
+  const champBureau = h('label', { hidden: true }, 'Adresse du bureau', bureau, bureauNote);
   const msg = h('div', { class: 'msg', role: 'status' });
   const mail = h('div', { class: 'mail' });
 
   const fermer = () => host.remove();
   const valeurs = () => ({
-    civilite: civ.value, nom: nom.value, consultant: CFG.consultants[cons.value], date: date.value, heure: heure.value,
-    teams: lienValide(teams.value.trim()) ? teams.value.trim() : '',
+    mode, civilite: civ.value, nom: nom.value, consultant: CFG.consultants[cons.value], date: date.value, heure: heure.value,
+    teams: lienValide(teams.value.trim()) ? teams.value.trim() : '', adresse: bureau.value,
+  });
+  function choisirMode(m) {
+    mode = m;
+    btnVisio.setAttribute('aria-pressed', String(m === 'visio'));
+    btnPhysique.setAttribute('aria-pressed', String(m === 'physique'));
+    champTeams.hidden = m !== 'visio';
+    champBureau.hidden = m !== 'physique';
+    apercu();
+  }
+  btnVisio.addEventListener('click', () => choisirMode('visio'));
+  btnPhysique.addEventListener('click', () => choisirMode('physique'));
+  // le bureau suit le consultant choisi (on peut le changer ; sans adresse, on le choisit)
+  cons.addEventListener('change', () => {
+    bureau.value = ((CFG.consultants[cons.value] || {}).adresse || '').trim();
+    apercu();
   });
 
   function apercu() {
@@ -296,13 +327,14 @@ function ouvrir(client) {
     if (lien && lien !== teams.value.trim()) teams.value = lien;
     apercu();
   });
-  for (const el of [civ, nom, cons, date, heure, teams]) el.addEventListener('input', apercu);
+  for (const el of [civ, nom, cons, date, heure, teams, bureau]) el.addEventListener('input', apercu);
 
   async function copierMail() {
     const v = valeurs();
     const manque = [
       !v.civilite && 'la civilité', !v.nom.trim() && 'le nom', !v.consultant && 'le consultant',
-      !v.date && 'la date', !v.heure && 'l\'heure', !v.teams && 'le lien Teams',
+      !v.date && 'la date', !v.heure && 'l\'heure',
+      v.mode === 'visio' && !v.teams && 'le lien Teams', v.mode === 'physique' && !v.adresse && 'l\'adresse du bureau',
     ].filter(Boolean);
     if (manque.length) {
       msg.className = 'msg err';
@@ -323,10 +355,12 @@ function ouvrir(client) {
   const boite = h('div', { class: 'p', role: 'dialog', 'aria-label': 'Confirmation de RDV' }, h('div', { class: 'in' },
     h('header', {}, h('span', { class: 'mark' }, enveloppe()), h('h1', {}, 'Confirmation de RDV'),
       h('button', { class: 'x', title: 'Fermer', 'aria-label': 'Fermer', onclick: fermer }, '×')),
+    h('div', { class: 'seg', role: 'group', 'aria-label': 'Type de rendez-vous' }, btnVisio, btnPhysique),
     h('label', {}, 'Client', h('div', { class: 'row' }, civ, nom)),
     h('label', {}, 'Consultant', cons),
     h('div', { class: 'two' }, h('label', {}, 'Date', date), h('label', {}, 'Heure', heure)),
-    h('label', {}, 'Lien de la réunion Teams', teams, teamsNote),
+    champTeams,
+    champBureau,
     h('div', { class: 'btns' },
       h('button', { class: 'go', onclick: copierMail }, 'Copier le mail'),
       h('button', { class: 'sub', onclick: copierObjet }, 'Copier l\'objet')),

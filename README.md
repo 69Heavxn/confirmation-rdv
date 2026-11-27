@@ -5,14 +5,16 @@ Favori Salesforce qui rédige le mail de confirmation de RDV, prêt à coller da
 Sur la fiche du client, le favori ouvre un panneau :
 
 - civilité et nom du client déjà remplis (lus sur la fiche) ;
+- on choisit **Visio** ou **Physique** (RDV dans nos bureaux) ;
 - on choisit le consultant, la date et l'heure ;
-- on colle le lien de la réunion Teams (le lien seul, ou tout le bloc Teams copié depuis le RDV Outlook) ;
+- en visio, on colle le lien de la réunion Teams (le lien seul, ou tout le bloc Teams copié depuis le RDV Outlook) ;
+- en physique, l'adresse du bureau du consultant est déjà choisie (on peut en prendre une autre) ;
 - **Copier le mail** copie le mail mis en forme (police Aptos 11, liens cliquables) ; **Copier l'objet** copie l'objet.
 
 ## Installer
 
 1. Ouvrir la page du site (GitHub Pages).
-2. Dans « Réglages », indiquer l'objet du mail et les consultants (prénom NOM, e-mail, téléphone, consultant ou consultante).
+2. Dans « Réglages », indiquer l'objet du mail et les consultants (prénom NOM, e-mail, téléphone, consultant ou consultante, adresse du bureau pour les RDV physiques).
 3. Glisser le bouton « Confirmation RDV » dans la barre de favoris.
 
 Les réglages ne sont pas dans ce dépôt : ils restent dans le navigateur et sont copiés dans le favori.
