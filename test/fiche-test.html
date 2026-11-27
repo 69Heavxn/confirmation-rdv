@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Jeanne DUPONT | Piste | Salesforce (fausse fiche de test)</title>
+<style>
+  body { font: 13px Arial, sans-serif; background: #b0c4df; margin: 0; padding: 40px 20px; }
+  .record { background: #fff; border-radius: 4px; padding: 16px; max-width: 700px; }
+  .slds-form-element { display: grid; grid-template-columns: 200px 1fr; border-bottom: 1px solid #ddd; padding: 6px 0; }
+  .slds-form-element__label { color: #555; font-size: 12px; }
+  .hidden { display: none; }
+  #fav { display: inline-block; margin-bottom: 12px; background: #181818; color: #fff; padding: 6px 12px; border-radius: 6px; text-decoration: none; }
+</style>
+</head>
+<body>
+<!-- le favori à tester (son code est mis par le test) -->
+<a id="fav" href="#">Favori (test)</a>
+<!-- fiche d'un autre onglet, cachée : ne doit pas être lue -->
+<div class="record hidden">
+  <records-highlights2><h1 class="slds-page-header__title"><lightning-formatted-name>M. Paul ANCIEN</lightning-formatted-name></h1></records-highlights2>
+</div>
+<div class="record">
+  <records-highlights2><h1 class="slds-page-header__title"><lightning-formatted-name>Jeanne DUPONT</lightning-formatted-name></h1></records-highlights2>
+  <records-record-layout-item><div class="slds-form-element"><span class="slds-form-element__label">Civilité</span>
+  <div class="slds-form-element__control">Mme</div></div></records-record-layout-item>
+  <records-record-layout-item><div class="slds-form-element"><span class="slds-form-element__label">Société</span>
+  <div class="slds-form-element__control">Exemple SARL</div></div></records-record-layout-item>
+</div>
+<script>
+  // fiche « composant » : ?lwc -> le nom affiché ne suffit pas, le composant donne le nom de famille
+  if (location.search.includes('lwc')) {
+    customElements.define('lightning-formatted-name', class extends HTMLElement {
+      get lastName() { return this.textContent.includes('Anne') ? 'De La Tour' : ''; }
+      get salutation() { return this.textContent.includes('Anne') ? 'Mme' : ''; }
+    });
+    const vis = document.querySelectorAll('.record')[1];
+    vis.querySelector('lightning-formatted-name').textContent = 'Anne Marie De La Tour';
+    vis.querySelectorAll('records-record-layout-item')[0].remove();
+    document.title = 'Anne Marie De La Tour | Contact | Salesforce';
+  }
+  const href = sessionStorage.getItem('fav');
+  if (href) document.getElementById('fav').href = href;
+</script>
+</body>
+</html>
