@@ -38,6 +38,24 @@
     vis.querySelectorAll('records-record-layout-item')[0].remove();
     document.title = 'Anne Marie De La Tour | Contact | Salesforce';
   }
+  // fiche « comme la vraie » : ?reel -> en-tête inconnu du favori, dans un composant (shadow DOM),
+  // civilité seulement devant le nom (« Madame Jeanne DUPONT ») et dans « Nom complet »
+  if (location.search.includes('reel')) {
+    document.title = 'Jeanne DUPONT | Piste | Salesforce';
+    const vis = document.querySelectorAll('.record')[1];
+    vis.replaceChildren();
+    const entete = document.createElement('x-entete');
+    entete.attachShadow({ mode: 'open' }).innerHTML =
+      '<div style="font-size:12px">Piste</div><h1 style="margin:0;font-size:18px"><span><span>Madame</span> <span>Jeanne DUPONT</span></span></h1>';
+    vis.append(entete);
+    if (!location.search.includes('sansnomcomplet')) {
+      const champ = document.createElement('x-champ');
+      champ.attachShadow({ mode: 'open' }).innerHTML =
+        '<div class="slds-form-element"><span class="test-id__field-label">Nom complet</span><div>Madame Jeanne DUPONT</div></div>';
+      vis.append(champ);
+    }
+    if (location.search.includes('sansentete')) entete.remove();
+  }
   const href = sessionStorage.getItem('fav');
   if (href) document.getElementById('fav').href = href;
 </script>

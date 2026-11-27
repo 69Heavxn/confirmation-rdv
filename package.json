@@ -1,6 +1,6 @@
 {
   "name": "confirmation-rdv",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Favori Salesforce qui rédige le mail de confirmation de RDV, prêt à coller dans Outlook.",
   "type": "module",

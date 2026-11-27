@@ -26,28 +26,77 @@ function* elements(root) {
 const visible = (el) => {
   try { return el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0; } catch { return true; }
 };
-const text = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
+// texte affiché d'un élément, composants Salesforce compris (shadow DOM), sans doublons
+function text(el) {
+  const vus = new Set();
+  const parts = [];
+  const stack = [el];
+  while (stack.length && parts.length < 400) {
+    const root = stack.pop();
+    let w;
+    try { w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT); } catch { continue; }
+    for (let n = w.currentNode; n; n = w.nextNode()) {
+      if (n.nodeType === 3) {
+        if (!vus.has(n)) { vus.add(n); parts.push(n.data); }
+      } else if (n.shadowRoot && n.shadowRoot !== root) stack.push(n.shadowRoot);
+    }
+  }
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
 const parent = (el) => el.parentElement || (el.parentNode && el.parentNode.host) || null;
 const prop = (el, k) => { try { const v = el[k]; return typeof v === 'string' ? v.trim() : ''; } catch { return ''; } };
+const compact = (s) => String(s || '').replace(/\s+/g, '').toLocaleLowerCase('fr-FR');
 
-// nom en tête de fiche
+// nom en tête de fiche (ancienne et nouvelle version de l'en-tête Salesforce)
 function lireEnTete() {
-  const sels = ['records-highlights2 lightning-formatted-name', 'records-highlights2 h1', 'force-highlights2 h1',
+  const sels = ['records-highlights2 lightning-formatted-name', 'records-lwc-highlights-panel lightning-formatted-name',
+    'records-highlights2 h1', 'force-highlights2 h1', 'records-lwc-highlights-panel h1',
     '.slds-page-header__title lightning-formatted-name', 'h1.slds-page-header__title', '.slds-page-header__title'];
   for (const sel of sels) {
     for (const el of elements(document)) {
-      if (el.matches(sel) && visible(el) && text(el) && text(el).length < 80) return el;
+      if (!el.matches(sel) || !visible(el)) continue;
+      const t = text(el);
+      if (t && t.length < 80) return el;
     }
   }
   return null;
 }
 
-// champ "Civilité" de la fiche
+// Le nom de l'onglet (« Jeanne DUPONT ») est affiché sur la fiche avec la civilité
+// devant (« Madame Jeanne DUPONT », en tête ou dans « Nom complet ») : on la lit là.
+function civiliteDevant(nomComplet) {
+  const cible = compact(nomComplet);
+  const mot = String(nomComplet).trim().split(/\s+/).pop().toLocaleLowerCase('fr-FR');
+  if (!cible || !mot) return '';
+  const roots = [document];
+  for (const el of elements(document)) if (el.shadowRoot) roots.push(el.shadowRoot);
+  const vus = new Set();
+  for (const root of roots) {
+    let w;
+    try { w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); } catch { continue; }
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (vus.has(n) || !n.data.toLocaleLowerCase('fr-FR').includes(mot)) continue;
+      vus.add(n);
+      let b = n.parentElement || (n.parentNode && n.parentNode.host);
+      for (let i = 0; b && i < 4; b = parent(b), i++) {
+        const t = compact(text(b));
+        if (t.length > cible.length + 20) break;
+        if (t.length > cible.length && t.endsWith(cible)) {
+          const c = civiliteOf(t.slice(0, t.length - cible.length));
+          if (c && visible(b)) return c;
+        }
+      }
+    }
+  }
+  return '';
+}
+
+// champ « Civilité » (ou « Nom complet », qui commence par la civilité)
 function lireChampCivilite() {
   for (const el of elements(document)) {
     if (!el.matches('.slds-form-element__label, .test-id__field-label, label, dt') || !visible(el)) continue;
     const lbl = text(el);
-    if (!/^(civilit[ée]|salutation)$/i.test(lbl)) continue;
+    if (!/^(civilit[ée]|salutation|nom complet)$/i.test(lbl)) continue;
     for (let box = parent(el); box; box = parent(box)) {
       if (box.matches && box.matches('.slds-form-element, records-record-layout-item, force-record-layout-item, .slds-form__item')) {
         const c = civiliteOf(text(box).replace(lbl, '').trim());
@@ -60,16 +109,18 @@ function lireChampCivilite() {
 }
 
 function lireClient() {
+  // titre de l'onglet : « Jeanne DUPONT | Piste | Salesforce »
+  const t0 = document.title.split('|')[0].trim();
+  const titre = /salesforce/i.test(t0) ? '' : t0;
   const el = lireEnTete();
-  const brut = el ? text(el) : (/salesforce/i.test(document.title) ? '' : document.title.split('|')[0].trim());
-  const { civilite, nom } = parseName(brut);
-  // le composant Salesforce connaît souvent le nom de famille tout seul
+  const enTete = parseName(el ? text(el) : '');
+  // le titre est le nom le plus propre s'il correspond à l'en-tête (qui peut contenir « Piste »)
+  const nomComplet = titre && (!el || compact(text(el)).includes(compact(titre))) ? titre : (enTete.nom || titre);
+  // le composant Salesforce connaît parfois le nom de famille et la civilité tout seuls
   const nomComposant = el ? prop(el, 'lastName') : '';
-  const civComposant = el ? civiliteOf(prop(el, 'salutation')) : '';
-  return {
-    civilite: civilite || civComposant || lireChampCivilite(),
-    nom: nomComposant || nomDeFamille(nom),
-  };
+  const civilite = enTete.civilite || (el ? civiliteOf(prop(el, 'salutation')) : '')
+    || (nomComplet ? civiliteDevant(nomComplet) : '') || lireChampCivilite();
+  return { civilite, nom: nomComposant || nomDeFamille(nomComplet) };
 }
 
 // ---------- copie ----------
